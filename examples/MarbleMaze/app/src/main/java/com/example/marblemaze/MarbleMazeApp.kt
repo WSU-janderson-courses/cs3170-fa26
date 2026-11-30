@@ -32,7 +32,7 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
 
     // DAY 1: After creating GravitySensorInput.kt, connect its callback here.
     if (inputMode == InputMode.GRAVITY) {
-        // TODO: GravitySensorInput(onTiltChange = { newTilt -> tilt = newTilt })
+        GravitySensorInput(onTiltChange = { newTilt -> tilt = newTilt })
     }
 
     LaunchedEffect(Unit) {
