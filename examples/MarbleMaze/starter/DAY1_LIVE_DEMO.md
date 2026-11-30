@@ -3,10 +3,6 @@
 **Live-coding guide · ~55 minutes · Jetpack Compose / Kotlin**  
 **Goal:** Start with a button-controlled marble maze and make the marble roll when we tilt an Android device (or the emulator's virtual device).
 
-This guide is based on the supplied `marblemaze.zip`. The corresponding `MarbleMaze_Day1_Starter.zip` keeps the student's existing board, maze data, buttons, animation loop, and basic physics. **The starter deliberately has no `GravitySensorInput.kt` implementation and no interior wall collisions.** Students will add sensor input today and wall collisions later.
-
-> **Project note:** These ZIP files contain Kotlin source and Compose theme files, **not** a full Android Studio project. Keep your existing `app/build.gradle.kts`, Gradle wrapper, manifest, and resources. See `README.md` in the starter ZIP for installation.
-
 ## Objectives
 
 By the end of class, students should be able to:
@@ -16,17 +12,6 @@ By the end of class, students should be able to:
 3. Convert measurements into a simple game input (`Tilt`).
 4. Register and unregister sensor listeners with the Activity lifecycle.
 5. Switch between on-screen buttons and sensor controls without changing game physics.
-
-## Suggested class pacing
-
-| Time | What we do | Checkpoint |
-|---|---|---|
-| 0–7 min | Run the starter; inspect existing game state and controls | Button mode works; marble passes through interior walls |
-| 7–22 min | Create a composable that listens to a sensor | New file compiles |
-| 22–30 min | Wire it into the app; inspect raw X/Y/Z in Logcat | Tilting changes logged values |
-| 30–45 min | Convert raw values to `Tilt` and update Compose state | Marble rolls when the device tilts |
-| 45–52 min | Test button/gravity switching and reset | Both control methods work |
-| 52–55 min | Accuracy, lifecycle, privacy, and Day 2 preview | Discussion |
 
 ---
 
