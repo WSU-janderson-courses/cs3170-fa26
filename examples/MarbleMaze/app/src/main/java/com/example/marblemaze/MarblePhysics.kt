@@ -31,14 +31,75 @@ fun updateMarble(
 
     // The marble stays inside the board, but does NOT collide with maze walls yet.
     // Day 2: add circle-rectangle wall collisions and sliding behavior.
-    val proposedX = marble.x + vx * dt
-    val proposedY = marble.y + vy * dt
+    var x = marble.x
+    var y = marble.y
 
-    val x = proposedX.coerceIn(marble.radius, maze.width - marble.radius)
-    val y = proposedY.coerceIn(marble.radius, maze.height - marble.radius)
+    // horizontal
+    val proposedX = x + vx * dt
+    val nextX = proposedX.coerceIn(
+        marble.radius, maze.width - marble.radius
+    )
 
-    if (x != proposedX) vx = 0f
-    if (y != proposedY) vy = 0f
+    if (nextX != proposedX ||
+        collidesWithAnyWall(nextX, y, marble.radius, maze.walls)
+        ){
+        vx = 0f
+    } else {
+        x = nextX
+    }
 
-    return marble.copy(x = x, y = y, vx = vx, vy = vy)
+    // vertival
+    val proposedY = y + vy * dt
+    val nextY = proposedY.coerceIn(
+        marble.radius, maze.height - marble.radius
+    )
+
+    if (nextY != proposedY ||
+        collidesWithAnyWall(x, nextY, marble.radius, maze.walls)
+    ){
+        vy = 0f
+    } else {
+        y = nextY
+    }
+
+    return marble.copy(
+        x = x,
+        y = y,
+        vx = vx,
+        vy = vy,
+    )
+}
+
+fun hasFallenIntoHole(marble: Marble, maze: Maze) : Boolean =
+    maze.holes.any { hole ->
+        val dx = marble.x - hole.position.x
+        val dy = marble.y - hole.position.y
+        return dx * dx + dy * dy <= hole.radius * hole.radius
+    }
+
+private fun collidesWithAnyWall(
+    x: Float,
+    y: Float,
+    radius: Float,
+    walls: List<Wall>
+): Boolean = walls.any() { wall ->
+    collidesWithWall(x, y, radius, wall)
+}
+
+private fun collidesWithWall(
+    x: Float,
+    y: Float,
+    radius: Float,
+    wall: Wall,
+): Boolean {
+
+    val closestX = x.coerceIn(wall.x, wall.x + wall.width)
+    val closestY = y.coerceIn(wall.y, wall.y + wall.height)
+
+    val dx = x - closestX
+    val dy = y - closestY
+
+    val distanceSquared = dx * dx + dy * dy
+
+    return distanceSquared < radius * radius
 }

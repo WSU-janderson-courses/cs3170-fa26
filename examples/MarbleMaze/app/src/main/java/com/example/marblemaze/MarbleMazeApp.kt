@@ -20,6 +20,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marblemaze.ui.theme.MarbleMazeTheme
 
+enum class GameStatus {
+    PLAYING,
+    LOST,
+    WON,
+}
+
 @Composable
 fun MarbleMazeApp(modifier: Modifier = Modifier) {
     val maze = remember { defaultMaze }
@@ -30,6 +36,13 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
     var tilt by remember { mutableStateOf(Tilt()) }
     var inputMode by remember { mutableStateOf(InputMode.BUTTONS) }
 
+    var gameStatus by remember { mutableStateOf(GameStatus.PLAYING)}
+
+    fun resetGame() {
+        marble = newMarble()
+        tilt = Tilt()
+        gameStatus = GameStatus.PLAYING
+    }
     // DAY 1: After creating GravitySensorInput.kt, connect its callback here.
     if (inputMode == InputMode.GRAVITY) {
         GravitySensorInput(onTiltChange = { newTilt -> tilt = newTilt })
@@ -39,7 +52,7 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
         var lastFrame = 0L
         while (true) {
             val now = withFrameNanos { it }
-            if (lastFrame != 0L) {
+            if (lastFrame != 0L && gameStatus == GameStatus.PLAYING) {
                 val dt = ((now - lastFrame) / 1_000_000_000f)
                     .coerceIn(0f, 0.05f)
                 marble = updateMarble(
@@ -48,6 +61,11 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
                     tilt = tilt,
                     dt = dt
                 )
+
+                if (hasFallenIntoHole(marble, maze)) {
+                    gameStatus = GameStatus.LOST
+                    tilt = Tilt()
+                }
             }
             lastFrame = now
         }
@@ -62,6 +80,10 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
             marble = marble,
             modifier = Modifier.weight(1f).fillMaxWidth()
         )
+
+        if (gameStatus == GameStatus.LOST) {
+            Text("You fell into a hole!")
+        }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -83,13 +105,10 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
         if (inputMode == InputMode.BUTTONS) {
             MarbleControls(
                 onTiltChange = { x, y -> tilt = Tilt(x, y) },
-                onReset = {
-                    marble = newMarble()
-                    tilt = Tilt()
-                }
+                onReset = { resetGame() }
             )
         } else {
-            Button(onClick = { marble = newMarble() }) {
+            Button(onClick = { resetGame() }) {
                 Text("Reset")
             }
         }
