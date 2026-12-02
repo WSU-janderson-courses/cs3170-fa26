@@ -1,29 +1,14 @@
 # CS 3170 — Marble Maze: Day 2, Collisions and Gameplay
 
-**Live-coding guide · approximately 55 minutes · Kotlin / Jetpack Compose**  
 **Goal:** Take the completed Day 1 gravity-controlled maze and make the walls solid, the holes dangerous, and the goal winnable.
 
-This guide follows the **`MarbleMaze_Day1_Completed.zip` checkpoint** and the instructor's uploaded `marblemaze.zip` implementation of wall collisions. The latest hole/goal/reset edits were described in our conversation but **not re-uploaded**; the finished Day 2 checkpoint supplied with this guide reconstructs those edits. Use the current source in Android Studio as the authority if you have subsequently renamed functions.
-
-**Keep in the starter:** `Maze`/walls/holes/start/goal data, `MazeBoard` rendering, the working `GravitySensorInput`, button controls, physics acceleration/friction, and the animation loop. **Today we implement only collision detection and game outcomes.** No new dependencies or permissions are needed.
-
-## Teaching plan
-
-| Time | Live coding | Visible checkpoint |
-|---|---|---|
-| 0–5 min | Re-run Day 1, demonstrate passing through walls | Explain the problem |
-| 5–24 min | Circle–rectangle collision detection; move X and Y separately | Marble stops at walls and slides along them |
-| 24–39 min | Game status, reset, and holes | Falling into a hole freezes the marble and displays a message |
-| 39–49 min | Detect the goal and show a win | Reaching the green goal wins |
-| 49–55 min | Test both input modes, review tradeoffs, preview visual polish | Completed playable game |
-
-If class runs long, finish the **wall collision** code and **hole state** live. The goal uses the same circle-distance calculation and is a good short follow-up or provided checkpoint.
+**Today we implement only collision detection and game outcomes.** No new dependencies or permissions are needed.
 
 ---
 
-## 0. Where we're starting (0–5 minutes)
+## 0. Where we're starting 
 
-Open the Day 2 starter. Show the class that the sensor-driven marble moves around the board, but:
+The sensor-driven marble moves around the board, but:
 
 - it **passes through interior walls**;
 - the black holes and green goal are **drawn only**, with no gameplay consequences;
@@ -70,10 +55,10 @@ private fun collidesWithWall(
 ```text
        MARBLE                           RECTANGULAR WALL
          _____
-       /       \                   +----------------------+
+       /       \                    +----------------------+
       |    M----*-------------------|                      |
-       \_____/                    |         WALL         |
-                                   +----------------------+
+       \_______/                    |         WALL         |
+                                    +----------------------+
            M = marble center
            * = nearest point on wall boundary
            distance M to * compared with marble radius
@@ -81,9 +66,7 @@ private fun collidesWithWall(
 
 Or draw a single rectangle, one circle near its left side, a dot at the marble's center, a dot on the wall at the nearest point, and a connecting line. The exact test is:
 
-\[
-(x-c_x)^2 + (y-c_y)^2 < r^2
-\]
+$(x-c_x)^2 + (y-c_y)^2 < r^2$
 
 `coerceIn(min, max)` returns the nearest value inside an interval. It gives us the **closest point on the wall** independently for X and Y. If the center is less than one radius from that point, the circle intersects the rectangle.
 
@@ -149,8 +132,8 @@ Replace everything starting at the existing comment `// The marble stays inside 
 
 ```text
                          WALL
-    diagonal approach   ||||||
-               ↘        ||||||
+    diagonal approach    ||||||
+               ↘         ||||||
                 ○→ X blocked
                 ↓        ||||||
             Y continues  ||||||
