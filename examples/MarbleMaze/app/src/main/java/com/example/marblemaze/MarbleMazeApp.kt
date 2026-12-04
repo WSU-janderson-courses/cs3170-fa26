@@ -20,11 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marblemaze.ui.theme.MarbleMazeTheme
 
-enum class GameStatus {
-    PLAYING,
-    LOST,
-    WON,
-}
+
 
 @Composable
 fun MarbleMazeApp(modifier: Modifier = Modifier) {
@@ -65,6 +61,9 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
                 if (hasFallenIntoHole(marble, maze)) {
                     gameStatus = GameStatus.LOST
                     tilt = Tilt()
+                } else if (hasReachedGoal(marble, maze)) {
+                    gameStatus = GameStatus.WON
+                    tilt = Tilt()
                 }
             }
             lastFrame = now
@@ -81,8 +80,10 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
             modifier = Modifier.weight(1f).fillMaxWidth()
         )
 
-        if (gameStatus == GameStatus.LOST) {
-            Text("You fell into a hole!")
+        when (gameStatus) {
+            GameStatus.PLAYING -> Unit
+            GameStatus.LOST -> Text("You fell into a hole!")
+            GameStatus.WON -> Text("Congratulations! You escaped the maze!")
         }
 
         Row(

@@ -70,11 +70,19 @@ fun updateMarble(
     )
 }
 
+fun hasReachedGoal(marble: Marble, maze: Maze): Boolean {
+    val dx = marble.x - maze.goal.position.x
+    val dy = marble.y - maze.goal.position.y
+
+    return dx * dx + dy * dy <=
+            maze.goal.radius * maze.goal.radius
+}
+
 fun hasFallenIntoHole(marble: Marble, maze: Maze) : Boolean =
     maze.holes.any { hole ->
         val dx = marble.x - hole.position.x
         val dy = marble.y - hole.position.y
-        return dx * dx + dy * dy <= hole.radius * hole.radius
+        dx * dx + dy * dy <= hole.radius * hole.radius
     }
 
 private fun collidesWithAnyWall(
