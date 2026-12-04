@@ -19,7 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marblemaze.ui.theme.MarbleMazeTheme
-
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 
 
 @Composable
@@ -31,13 +32,15 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
     var marble by remember { mutableStateOf(newMarble()) }
     var tilt by remember { mutableStateOf(Tilt()) }
     var inputMode by remember { mutableStateOf(InputMode.BUTTONS) }
-
+    var fallingHole by remember { mutableStateOf<Hole?>(null)}
     var gameStatus by remember { mutableStateOf(GameStatus.PLAYING)}
+    val fallProgress = remember { Animatable(0f) }
 
     fun resetGame() {
         marble = newMarble()
         tilt = Tilt()
         gameStatus = GameStatus.PLAYING
+        fallingHole = null
     }
     // DAY 1: After creating GravitySensorInput.kt, connect its callback here.
     if (inputMode == InputMode.GRAVITY) {
@@ -58,8 +61,11 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
                     dt = dt
                 )
 
-                if (hasFallenIntoHole(marble, maze)) {
-                    gameStatus = GameStatus.LOST
+                val hole = findHole(marble, maze)
+
+                if (hole != null) {
+                    fallingHole = hole
+                    gameStatus = GameStatus.FALLING
                     tilt = Tilt()
                 } else if (hasReachedGoal(marble, maze)) {
                     gameStatus = GameStatus.WON
@@ -70,6 +76,25 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
         }
     }
 
+    LaunchedEffect(gameStatus) {
+        when (gameStatus) {
+            GameStatus.FALLING -> {
+                fallProgress.snapTo(0f)
+                fallProgress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = 600)
+                )
+                gameStatus = GameStatus.LOST
+            }
+
+            GameStatus.PLAYING -> {
+            fallProgress.snapTo(0f)
+        }
+
+            else -> Unit
+        }
+    }
+
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -77,11 +102,14 @@ fun MarbleMazeApp(modifier: Modifier = Modifier) {
         MazeBoard(
             maze = maze,
             marble = marble,
-            modifier = Modifier.weight(1f).fillMaxWidth()
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            fallingHole = fallingHole,
+            fallProgress = fallProgress.value
         )
 
         when (gameStatus) {
             GameStatus.PLAYING -> Unit
+            GameStatus.FALLING -> Unit
             GameStatus.LOST -> Text("You fell into a hole!")
             GameStatus.WON -> Text("Congratulations! You escaped the maze!")
         }

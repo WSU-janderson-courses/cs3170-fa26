@@ -14,12 +14,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.marblemaze.ui.theme.MarbleMazeTheme
 import kotlin.math.min
+import androidx.compose.ui.graphics.Brush
 
 @Composable
 fun MazeBoard(
     maze: Maze,
     marble: Marble,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fallingHole: Hole? = null,
+    fallProgress: Float = 0f
 ) {
 
     Canvas(
@@ -94,11 +97,65 @@ fun MazeBoard(
         )
 
         // Marble
-        drawCircle(
-            color = Color.Gray,
-            radius = marble.radius * scale,
-            center = boardPoint(marble.x, marble.y)
-        )
+// Animation progress ranges from 0 (normal) to 1 (gone).
+        val progress = fallProgress.coerceIn(0f, 1f)
+
+        val targetX = fallingHole?.position?.x ?: marble.x
+        val targetY = fallingHole?.position?.y ?: marble.y
+
+// Move the visual center toward the hole.
+        val drawX = marble.x + (targetX - marble.x) * progress
+        val drawY = marble.y + (targetY - marble.y) * progress
+
+// Shrink the visual radius without changing marble.radius.
+        val drawRadius = marble.radius * (1f - progress)
+
+        if (drawRadius > 0f) {
+            val center = boardPoint(drawX, drawY)
+            val radius = drawRadius * scale
+
+            // Dark circle, offset down and right: a simple shadow.
+            drawCircle(
+                color = Color.Black.copy(
+                    alpha = 0.25f * (1f - progress)
+                ),
+                radius = radius,
+                center = Offset(
+                    center.x + radius * 0.2f,
+                    center.y + radius * 0.25f
+                )
+            )
+
+            // Place the brightest point toward the upper-left.
+            val marbleBrush = Brush.radialGradient(
+                colors = listOf(
+                    Color.White,
+                    Color(0xFFE0E0E0),
+                    Color(0xFF9E9E9E),
+                    Color(0xFF424242)
+                ),
+                center = Offset(
+                    center.x - radius * 0.35f,
+                    center.y - radius * 0.35f
+                ),
+                radius = radius * 1.5f
+            )
+            drawCircle(
+                brush = marbleBrush,
+                radius = drawRadius * scale,
+                center = boardPoint(drawX, drawY)
+            )
+
+            // Small reflected highlight.
+            drawCircle(
+                color = Color.White.copy(alpha = 0.6f),
+                radius = radius * 0.18f,
+                center = Offset(
+                    center.x - radius * 0.35f,
+                    center.y - radius * 0.35f
+                )
+            )
+        }
     }
 }
 

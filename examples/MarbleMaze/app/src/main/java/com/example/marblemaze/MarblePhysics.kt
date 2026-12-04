@@ -78,8 +78,8 @@ fun hasReachedGoal(marble: Marble, maze: Maze): Boolean {
             maze.goal.radius * maze.goal.radius
 }
 
-fun hasFallenIntoHole(marble: Marble, maze: Maze) : Boolean =
-    maze.holes.any { hole ->
+fun findHole(marble: Marble, maze: Maze) : Hole? =
+    maze.holes.firstOrNull { hole ->
         val dx = marble.x - hole.position.x
         val dy = marble.y - hole.position.y
         dx * dx + dy * dy <= hole.radius * hole.radius
